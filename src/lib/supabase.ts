@@ -12,6 +12,8 @@ export const STORAGE_URL = 'https://pub-b2fb7e97bfae4e7f96db58f188aa1ce7.r2.dev'
 //   1: 2026-05-18 cache-busting 최초 도입 (이전 누적분 갱신)
 const IMAGE_CACHE_VERSION = 1;
 
+const PRODUCT_COLUMNS = 'code,name,spec,unit,major_code,major_name,minor_code,minor_name,tax,vendor_code,vendor_name,vendor_type,sell,registered_at,image_url,display_name,sold_out,sort_order,hidden,is_draft,pack_size,image_version,is_frozen,updated_at,same_group,order_count_90d';
+
 export interface Product {
   code: string;
   name: string;
@@ -25,7 +27,6 @@ export interface Product {
   vendor_code: string;
   vendor_name: string;
   vendor_type: string;
-  cost: number;
   /** 현금할인가 (계좌이체 결제 시 받는 금액) */
   sell: number;
   registered_at: string;
@@ -100,7 +101,7 @@ export async function fetchProducts(): Promise<Product[]> {
 
   const { data, error } = await supabase
     .from('products')
-    .select('*')
+    .select(PRODUCT_COLUMNS)
     .or('hidden.is.null,hidden.eq.false')
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true });
@@ -126,7 +127,7 @@ export async function fetchCategoryOrder(): Promise<Record<string, number>> {
 export async function fetchProductByCode(code: string): Promise<Product | null> {
   const { data, error } = await supabase
     .from('products')
-    .select('*')
+    .select(PRODUCT_COLUMNS)
     .eq('code', code)
     .single();
 
